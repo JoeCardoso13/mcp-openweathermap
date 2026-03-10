@@ -1,28 +1,46 @@
 {
   "manifest_version": "0.4",
-  "name": "@nimblebraininc/example",
+  "name": "@JoeCardoso13/openweathermap",
   "version": "0.1.0",
-  "description": "MCP server for the Example API",
+  "description": "MCP server for the OpenWeatherMap API - weather forecasts, historical data, and multi-city comparison",
   "author": {
     "name": "NimbleBrain Inc"
   },
   "user_config": {
     "api_key": {
       "type": "string",
-      "title": "Example API Key",
-      "description": "Your API key from https://example.com/settings/api",
+      "title": "OpenWeatherMap API Key",
+      "description": "Your API key from https://home.openweathermap.org/api_keys (One Call API 3.0 subscription required)",
       "sensitive": true,
       "required": true
     }
   },
   "server": {
     "type": "python",
-    "entry_point": "mcp_example.server",
+    "entry_point": "mcp_openweathermap.server",
     "mcp_config": {
       "command": "python",
-      "args": ["-m", "mcp_example.server"],
+      "args": ["-m", "mcp_openweathermap.server"],
       "env": {
-        "EXAMPLE_API_KEY": "${user_config.api_key}"
+        "OPENWEATHERMAP_API_KEY": "${user_config.api_key}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "geocode", "description": "Resolve a city name to geographic coordinates (lat/lon)" },
+    { "name": "get_forecast", "description": "Get current weather and 8-day forecast with AI-generated overview" },
+    { "name": "get_historical_weather", "description": "Get aggregated weather data for a specific past date" },
+    { "name": "compare_weather", "description": "Compare current weather and forecasts across multiple cities" }
+  ],
+  "_meta": {
+    "org.mpaktrust": {
+      "mtf_version": "0.1",
+      "permissions": {
+        "network": "outbound",
+        "filesystem": "none",
+        "subprocess": "none",
+        "environment": "read",
+        "native": "none"
       }
     }
   }

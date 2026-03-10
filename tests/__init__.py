@@ -1,1 +1,1 @@
-"""Tests for Example MCP Server."""
+"""Tests for OpenWeatherMap MCP Server."""

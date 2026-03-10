@@ -1,4 +1,4 @@
-"""Tests for Example MCP Server tools and skill resource."""
+"""Tests for OpenWeatherMap MCP Server tools and skill resource."""
 
 from unittest.mock import patch
 
@@ -6,8 +6,8 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from mcp_example.api_client import ExampleAPIError
-from mcp_example.server import SKILL_CONTENT
+from mcp_openweathermap.api_client import OpenweathermapAPIError
+from mcp_openweathermap.server import SKILL_CONTENT
 
 
 class TestSkillResource:
@@ -15,34 +15,30 @@ class TestSkillResource:
 
     @pytest.mark.asyncio
     async def test_initialize_returns_instructions(self, mcp_server):
-        """Server instructions reference the skill resource."""
         async with Client(mcp_server) as client:
             result = await client.initialize()
             assert result.instructions is not None
-            assert "skill://example/usage" in result.instructions
+            assert "skill://openweathermap/usage" in result.instructions
 
     @pytest.mark.asyncio
     async def test_skill_resource_listed(self, mcp_server):
-        """skill://example/usage appears in resource listing."""
         async with Client(mcp_server) as client:
             resources = await client.list_resources()
             uris = [str(r.uri) for r in resources]
-            assert "skill://example/usage" in uris
+            assert "skill://openweathermap/usage" in uris
 
     @pytest.mark.asyncio
     async def test_skill_resource_readable(self, mcp_server):
-        """Reading the skill resource returns the full skill content."""
         async with Client(mcp_server) as client:
-            contents = await client.read_resource("skill://example/usage")
+            contents = await client.read_resource("skill://openweathermap/usage")
             text = contents[0].text if hasattr(contents[0], "text") else str(contents[0])
-            assert "list_items" in text
-            assert "get_item" in text
+            assert "geocode" in text
+            assert "get_forecast" in text
 
     @pytest.mark.asyncio
     async def test_skill_content_matches_constant(self, mcp_server):
-        """Resource content matches the SKILL_CONTENT constant."""
         async with Client(mcp_server) as client:
-            contents = await client.read_resource("skill://example/usage")
+            contents = await client.read_resource("skill://openweathermap/usage")
             text = contents[0].text if hasattr(contents[0], "text") else str(contents[0])
             assert text == SKILL_CONTENT
 
@@ -52,40 +48,89 @@ class TestToolListing:
 
     @pytest.mark.asyncio
     async def test_all_tools_listed(self, mcp_server):
-        """All expected tools appear in tool listing."""
         async with Client(mcp_server) as client:
             tools = await client.list_tools()
             names = {t.name for t in tools}
-            expected = {"list_items", "get_item"}
+            expected = {"geocode", "get_forecast", "get_historical_weather", "compare_weather"}
             assert expected == names
 
 
-class TestMCPTools:
-    """Test the MCP server tools via FastMCP Client."""
+class TestGeocodeTool:
+    """Test the geocode tool."""
 
     @pytest.mark.asyncio
-    async def test_list_items(self, mcp_server, mock_client):
-        """Test list_items tool."""
-        with patch("mcp_example.server.get_client", return_value=mock_client):
+    async def test_geocode(self, mcp_server, mock_client):
+        async def mock_get_client(ctx=None):
+            return mock_client
+
+        with patch("mcp_openweathermap.server.get_client", mock_get_client):
             async with Client(mcp_server) as client:
-                result = await client.call_tool("list_items", {"limit": 10})
-            assert result is not None
-            mock_client.list_items.assert_called_once_with(limit=10)
+                result = await client.call_tool("geocode", {"city": "London"})
+        assert result is not None
+        mock_client.geocode.assert_called_once_with("London")
 
     @pytest.mark.asyncio
-    async def test_get_item(self, mcp_server, mock_client):
-        """Test get_item tool."""
-        with patch("mcp_example.server.get_client", return_value=mock_client):
-            async with Client(mcp_server) as client:
-                result = await client.call_tool("get_item", {"item_id": "1"})
-            assert result is not None
-            mock_client.get_item.assert_called_once_with("1")
+    async def test_geocode_api_error(self, mcp_server, mock_client):
+        mock_client.geocode.side_effect = OpenweathermapAPIError(401, "Invalid API key")
 
-    @pytest.mark.asyncio
-    async def test_list_items_api_error(self, mcp_server, mock_client):
-        """Test list_items handles API errors."""
-        mock_client.list_items.side_effect = ExampleAPIError(401, "Unauthorized")
-        with patch("mcp_example.server.get_client", return_value=mock_client):
+        async def mock_get_client(ctx=None):
+            return mock_client
+
+        with patch("mcp_openweathermap.server.get_client", mock_get_client):
             async with Client(mcp_server) as client:
                 with pytest.raises(ToolError, match="401"):
-                    await client.call_tool("list_items", {})
+                    await client.call_tool("geocode", {"city": "London"})
+
+
+class TestGetForecastTool:
+    """Test the get_forecast tool."""
+
+    @pytest.mark.asyncio
+    async def test_get_forecast(self, mcp_server, mock_client):
+        async def mock_get_client(ctx=None):
+            return mock_client
+
+        with patch("mcp_openweathermap.server.get_client", mock_get_client):
+            async with Client(mcp_server) as client:
+                result = await client.call_tool("get_forecast", {"lat": 51.5, "lon": -0.13})
+        assert result is not None
+        mock_client.get_onecall.assert_called_once()
+        mock_client.get_overview.assert_called_once()
+
+
+class TestGetHistoricalWeatherTool:
+    """Test the get_historical_weather tool."""
+
+    @pytest.mark.asyncio
+    async def test_get_historical(self, mcp_server, mock_client):
+        async def mock_get_client(ctx=None):
+            return mock_client
+
+        with patch("mcp_openweathermap.server.get_client", mock_get_client):
+            async with Client(mcp_server) as client:
+                result = await client.call_tool(
+                    "get_historical_weather",
+                    {"lat": 51.5, "lon": -0.13, "date": "2025-01-15"},
+                )
+        assert result is not None
+        mock_client.get_day_summary.assert_called_once()
+
+
+class TestCompareWeatherTool:
+    """Test the compare_weather tool."""
+
+    @pytest.mark.asyncio
+    async def test_compare_weather(self, mcp_server, mock_client):
+        async def mock_get_client(ctx=None):
+            return mock_client
+
+        locations = [
+            {"name": "London", "lat": 51.5, "lon": -0.13},
+            {"name": "Paris", "lat": 48.85, "lon": 2.35},
+        ]
+
+        with patch("mcp_openweathermap.server.get_client", mock_get_client):
+            async with Client(mcp_server) as client:
+                result = await client.call_tool("compare_weather", {"locations": locations})
+        assert result is not None
+        assert mock_client.get_onecall.call_count == 2

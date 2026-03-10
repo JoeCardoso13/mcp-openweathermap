@@ -1,7 +1,46 @@
 {
-  "name": "@nimblebraininc/example",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.JoeCardoso13/openweathermap",
+  "title": "OpenWeatherMap",
+  "description": "MCP server for the OpenWeatherMap API - weather forecasts, historical data, and multi-city comparison",
   "version": "0.1.0",
-  "description": "MCP server for the Example API",
-  "publisher": "nimblebraininc",
-  "repository": "https://github.com/NimbleBrainInc/mcp-example"
+  "websiteUrl": "https://github.com/JoeCardoso13",
+  "repository": {
+    "url": "https://github.com/JoeCardoso13/mcp-openweathermap",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": [
+        "mcpb",
+        "pypi"
+      ],
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "mcp-openweathermap",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "OPENWEATHERMAP_API_KEY",
+          "description": "Your OpenWeatherMap API key (One Call API 3.0)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "tool": "mcpb",
+      "version": "0.4"
+    },
+    "org.mpaktrust": {
+      "mtf_version": "0.1",
+      "permissions": {
+        "network": ["api.openweathermap.org"],
+        "filesystem": "none",
+        "subprocess": "none"
+      }
+    }
+  }
 }
