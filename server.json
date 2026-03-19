@@ -3,7 +3,7 @@
   "name": "io.JoeCardoso13/openweathermap",
   "title": "OpenWeatherMap",
   "description": "MCP server for the OpenWeatherMap API - weather forecasts, historical data, and multi-city comparison",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "websiteUrl": "https://github.com/JoeCardoso13",
   "repository": {
     "url": "https://github.com/JoeCardoso13/mcp-openweathermap",
@@ -18,7 +18,9 @@
       "registryBaseUrl": "https://pypi.org",
       "identifier": "mcp-openweathermap",
       "version": "0.1.0",
-      "transport": { "type": "stdio" },
+      "transport": {
+        "type": "stdio"
+      },
       "environmentVariables": [
         {
           "name": "OPENWEATHERMAP_API_KEY",
@@ -37,7 +39,9 @@
     "org.mpaktrust": {
       "mtf_version": "0.1",
       "permissions": {
-        "network": ["api.openweathermap.org"],
+        "network": [
+          "api.openweathermap.org"
+        ],
         "filesystem": "none",
         "subprocess": "none"
       }

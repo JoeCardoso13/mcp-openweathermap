@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.4",
   "name": "@JoeCardoso13/openweathermap",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for the OpenWeatherMap API - weather forecasts, historical data, and multi-city comparison",
   "author": {
     "name": "NimbleBrain Inc"
@@ -20,17 +20,32 @@
     "entry_point": "mcp_openweathermap.server",
     "mcp_config": {
       "command": "python",
-      "args": ["-m", "mcp_openweathermap.server"],
+      "args": [
+        "-m",
+        "mcp_openweathermap.server"
+      ],
       "env": {
         "OPENWEATHERMAP_API_KEY": "${user_config.api_key}"
       }
     }
   },
   "tools": [
-    { "name": "geocode", "description": "Resolve a city name to geographic coordinates (lat/lon)" },
-    { "name": "get_forecast", "description": "Get current weather and 8-day forecast with AI-generated overview" },
-    { "name": "get_historical_weather", "description": "Get aggregated weather data for a specific past date" },
-    { "name": "compare_weather", "description": "Compare current weather and forecasts across multiple cities" }
+    {
+      "name": "geocode",
+      "description": "Resolve a city name to geographic coordinates (lat/lon)"
+    },
+    {
+      "name": "get_forecast",
+      "description": "Get current weather and 8-day forecast with AI-generated overview"
+    },
+    {
+      "name": "get_historical_weather",
+      "description": "Get aggregated weather data for a specific past date"
+    },
+    {
+      "name": "compare_weather",
+      "description": "Compare current weather and forecasts across multiple cities"
+    }
   ],
   "_meta": {
     "org.mpaktrust": {
