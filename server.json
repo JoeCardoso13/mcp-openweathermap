@@ -3,7 +3,7 @@
   "name": "io.JoeCardoso13/openweathermap",
   "title": "OpenWeatherMap",
   "description": "MCP server for the OpenWeatherMap API - weather forecasts, historical data, and multi-city comparison",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "websiteUrl": "https://github.com/JoeCardoso13",
   "repository": {
     "url": "https://github.com/JoeCardoso13/mcp-openweathermap",
